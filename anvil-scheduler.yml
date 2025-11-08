@@ -1,0 +1,24 @@
+version: 1
+services:
+  - name: scheduler
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command:
+      [
+        "python",
+        "-c",
+        "import asyncio, uvicorn; from backend import server; asyncio.get_event_loop().run_until_complete(server.scheduler.start()); asyncio.get_event_loop().run_forever()",
+      ]
+    env_file: ./backend/.env
+    instances: 1
+    restart_policy: always
+    healthcheck:
+      path: /api/ping
+      port: 8000
+      interval: 30s
+      timeout: 5s
+      retries: 3
+notes: |
+  - This service's command is illustrative: adapt to Anvil's run command syntax.
+  - Using a separate single-instance scheduler avoids duplicate jobs if you scale the API horizontally.

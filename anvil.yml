@@ -1,0 +1,22 @@
+version: 1
+services:
+  - name: backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: backend:latest # optional if Anvil will build and manage image
+    ports:
+      - internal: 8000
+        external: 8000
+    env_file: ./backend/.env # Anvil may support uploading env; else set secrets in Anvil UI
+    instances: 1
+    healthcheck:
+      path: /api/
+      port: 8000
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart_policy: always
+notes: |
+  - Ensure MONGO_URL points to a production MongoDB (Atlas recommended).
+  - Do NOT commit production secrets to repo. Use Anvil secret management to set ONESIGNAL keys, MONGO_URL, DB_NAME, etc.
